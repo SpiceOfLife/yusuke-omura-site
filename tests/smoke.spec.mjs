@@ -61,6 +61,7 @@ test("ブログ一覧が表示され、記事があれば記事ページも開�
     const r = await page.goto(href);
     expect(r.status()).toBe(200);
     await expect(page.locator(".post-title")).toBeVisible();
+    await expect(page.locator(".author-box a[href=\"/live\"]")).toHaveCount(1);
     const ld = await page.locator('script[type="application/ld+json"]').textContent();
     expect(ld).toContain("BlogPosting");
   }

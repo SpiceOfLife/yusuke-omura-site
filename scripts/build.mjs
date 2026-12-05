@@ -207,6 +207,17 @@ writeFileSync("dist/live.html", page({ title: "ライブ・出演情報｜大村
     ${upcoming.length ? `<ol class="live-list">${upcoming.map(liveCard).join("\n    ")}</ol>` : `<p class="muted reveal">現在決まっている公演はありません。最新情報は Instagram でお知らせします。</p>`}
   </section>
   ${past.length ? `<section class="section wrap" aria-labelledby="past-h"><h2 id="past-h" class="eyebrow">Past</h2><ol class="live-list past">${past.slice(0, 20).map(liveCard).join("\n    ")}</ol></section>` : ""}`));
+// 記事の末尾に「この記事を書いた人」: 検索から来た人をプロフィール・ライブ・アプリへつなぐ（全記事共通）
+const authorBox = `<aside class="wrap author-box reveal" aria-labelledby="author-h">
+      <p class="eyebrow" id="author-h">この記事を書いた人</p>
+      <p class="ab-name"><a href="/profile">大村優介 Yusuke Omura</a></p>
+      <p class="ab-bio">ジャズピアニスト・作編曲家。ライブ演奏のかたわら、ours-blanc の名前で音楽アプリや楽器ツールを作っています。</p>
+      <ul class="ab-links">
+        <li><a href="/live">ライブ予定${upcoming[0] ? `（次回 ${liveDate(upcoming[0])} ${esc(upcoming[0].venue)}）` : ""} →</a></li>
+        <li><a href="${conf.apps}" target="_blank" rel="noopener">開発したアプリ（ours-blanc.app）↗</a></li>
+        <li><a href="${conf.youtube}" target="_blank" rel="noopener">YouTube ↗</a></li>
+      </ul>
+    </aside>`;
 posts.forEach((p, i) => {
   const md = readFileSync(`content/blog/${p.slug}.md`, "utf8");
   const newer = posts[i - 1], older = posts[i + 1];
@@ -226,6 +237,7 @@ posts.forEach((p, i) => {
     <div class="prose wrap reveal">
 ${render(md)}
     </div>
+    ${authorBox}
     ${posts.length > 1 ? `<section class="wrap related" aria-labelledby="related-h">
       <h2 id="related-h" class="eyebrow">More from the blog</h2>
       <ol class="post-grid">${related(p).map(card).join("\n      ")}</ol>
