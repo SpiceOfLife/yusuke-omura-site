@@ -9,7 +9,7 @@ import { marked } from "marked";
 
 const conf = JSON.parse(readFileSync("site.config.json", "utf8"));
 const SITE = (process.env.SITE_URL || conf.siteUrl).replace(/\/$/, "");
-const NAV = [["home", "/", "Home"], ["profile", "/profile", "Profile"], ["works", "/works", "Works"], ["numbers", "/numbers", "Numbers"], ["live", "/live", "Live"], ["lab", "/lab", "Lab"], ["blog", "/blog/", "Blog"]];
+const NAV = [["home", "/", "Home"], ["profile", "/profile", "Profile"], ["works", "/works", "Works"], ["numbers", "/numbers", "Numbers"], ["live", "/live", "Live"], ["lab", "/lab", "Lab"], ["services", "/services", "Services"], ["blog", "/blog/", "Blog"]];
 const attrs = (s) => Object.fromEntries([...s.matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
@@ -28,14 +28,12 @@ const PERSON = {
   knowsAbout: ["Jazz", "Piano", "Trumpet", "Composition", "Arrangement", "Mixing", "Mastering"],
   sameAs: [conf.youtube, conf.instagram, conf.facebook, conf.apps].filter(Boolean),
 };
-const PAGE_NAMES = { "/profile": "プロフィール", "/works": "作品", "/numbers": "数字で見る大村優介", "/lab": "Lab", "/live": "ライブ", "/blog/": "ブログ" };
+const PAGE_NAMES = { "/profile": "プロフィール", "/works": "作品", "/numbers": "数字で見る大村優介", "/lab": "Lab", "/services": "料金・ご依頼", "/live": "ライブ", "/blog/": "ブログ" };
 const ld = (path, title, extra = []) => {
   const graph = [PERSON, { "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`, name: conf.siteName, alternateName: ["Yusuke Omura 公式サイト", "大村優介 公式サイト", "Yusuke Omura"], inLanguage: "ja", publisher: { "@id": `${SITE}/#person` } },
     { "@type": path === "/" ? "ProfilePage" : "WebPage", url: `${SITE}${path}`, name: title, isPartOf: { "@id": `${SITE}/#website` }, about: { "@id": `${SITE}/#person` }, ...(path === "/" ? { mainEntity: { "@id": `${SITE}/#person` } } : {}) }];
   if (PAGE_NAMES[path]) graph.push({ "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: "ホーム", item: `${SITE}/` }, { "@type": "ListItem", position: 2, name: PAGE_NAMES[path], item: `${SITE}${path}` }] });
-  if (path === "/works") graph.push({ "@type": "MusicAlbum", name: "Faint traces of vague emotions, revealed through irregular waves", byArtist: { "@id": `${SITE}/#person` },
-    datePublished: "2026-09-21", recordLabel: { "@type": "Organization", name: conf.label }, image: `${SITE}/assets/img/album-faint-traces.jpg` });
   graph.push(...extra);
   return { "@context": "https://schema.org", "@graph": graph };
 };
@@ -134,6 +132,55 @@ const latestPosts = postsEarly.length ? `<section class="section wrap latest-pos
     </li>`).join("\n    ")}</ol>
     <a class="btn reveal" href="/blog/">All posts <span class="arrow">→</span></a>
   </section>` : "";
+/* ---------- services（content/services.json ← Google スプレッドシート「公式サイト 料金表」） ---------- */
+const svc = existsSync("content/services.json") ? JSON.parse(readFileSync("content/services.json", "utf8")) : { sections: [], notes: [] };
+const yen = (n) => `¥${n.toLocaleString("ja-JP")}`;
+const servicesHtml = svc.sections.map((s, si) => `<section class="${si ? "section " : ""}wrap" aria-labelledby="price-${si}-h">
+    <p class="eyebrow">${si ? "Services" : "Price list"}</p>
+    <h2 id="price-${si}-h" class="h2 split rise">${esc(s.title)}</h2>
+    <ul class="price-list">
+      ${s.items.map((it) => `<li class="reveal">
+        <span class="p-name">${esc(it.name)}</span>
+        <span class="p-note">${esc(it.note || "")}</span>
+        <span class="p-price">${it.price == null ? "<b>お見積り</b>" : `<b>${yen(it.price)}</b>${it.unit ? `<small>/ ${esc(it.unit)}</small>` : ""}`}</span>
+      </li>`).join("\n      ")}
+    </ul>
+  </section>`).join("\n\n  ");
+const servicesNotes = svc.notes.length ? `<ul class="price-notes">\n        ${svc.notes.map((n) => `<li>${esc(n)}</li>`).join("\n        ")}\n      </ul>` : "";
+/* ---------- works（content/works.json ← Google スプレッドシート「公式サイト 作品リスト」） ---------- */
+const works = existsSync("content/works.json") ? JSON.parse(readFileSync("content/works.json", "utf8")) : [];
+const dotDate = (d) => d.replaceAll("-", ".");
+const workUrl = (w) => `/discography/${w.id}`;
+const pic = (w, cls = "", lazy = true) => w.image
+  ? `<picture class="${cls}">${w.image.endsWith(".jpg") && (existsSync(`content/works/img/${w.id}.webp`) || existsSync(`src${w.image.replace(/\.jpg$/, ".webp")}`)) ? `<source srcset="${w.image.replace(/\.jpg$/, ".webp")}" type="image/webp">` : ""}<img src="${w.image}" alt="『${esc(w.title)}』のジャケット" width="1000" height="1000"${lazy ? ' loading="lazy"' : ""} decoding="async"></picture>`
+  : `<span class="${cls} jacket-blank" aria-hidden="true"><span>${esc(w.type || "Works")}</span><b>${esc(w.title)}</b></span>`;
+const metaLine = (w) => [w.type, w.artist].filter(Boolean).map(esc).join(" · ");
+const featured = works.find((w) => w.image) || works[0];
+const worksFeature = featured ? `<section class="wrap feature" aria-labelledby="feat-h">
+    <a class="feature-cover img-reveal" href="${workUrl(featured)}" data-tilt>
+      ${pic(featured)}
+      <span class="glare" aria-hidden="true"></span>
+      <span class="vinyl" aria-hidden="true"></span>
+    </a>
+    <div class="feature-text">
+      <p class="eyebrow">Latest${featured.type ? ` ${esc(featured.type)}` : ""}${featured.date ? ` · ${dotDate(featured.date)}` : ""}</p>
+      <h2 id="feat-h" class="feature-title split rise"><a href="${workUrl(featured)}">${esc(featured.title)}</a></h2>
+      ${featured.catch ? `<p class="lead reveal">${esc(featured.catch)}</p>` : ""}
+      ${featured.credits.length ? `<dl class="credits reveal">${featured.credits.slice(0, 5).map((c) => `<div><dt>${esc(c.role)}</dt><dd>${esc(c.name)}</dd></div>`).join("")}</dl>` : ""}
+      <a class="btn reveal" href="${workUrl(featured)}">Details <span class="arrow">→</span></a>
+    </div>
+  </section>` : "";
+const discoCard = (w, i) => `<li class="disco-card reveal" style="--i:${i % 6}">
+      <a href="${workUrl(w)}">
+        ${pic(w, "dc-jacket")}
+        <span class="dc-meta">${w.date ? `<time datetime="${w.date}">${dotDate(w.date)}</time>` : ""}${w.type ? `<span class="badge">${esc(w.type)}</span>` : ""}</span>
+        <span class="dc-title">${esc(w.title)}</span>
+        ${w.artist ? `<span class="dc-artist">${esc(w.artist)}</span>` : ""}
+      </a>
+    </li>`;
+const worksList = works.length ? `<ol class="disco-grid">
+    ${works.map(discoCard).join("\n    ")}
+    </ol>` : `<p class="muted reveal">準備中です。</p>`;
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist", { recursive: true });
 cpSync("src/assets", "dist/assets", { recursive: true });
@@ -146,6 +193,10 @@ for (const f of readdirSync("src/pages").filter((f) => f.endsWith(".html"))) {
              .replace(/<!--#footer\s*-->/, footer())
              .replace(/<!--#nextlive\s*-->/, nextLive)
              .replace(/<!--#latestposts\s*-->/, latestPosts)
+             .replace(/<!--#services\s*-->/, servicesHtml)
+             .replace(/<!--#servicesnotes\s*-->/, servicesNotes)
+             .replace(/<!--#worksfeature\s*-->/, worksFeature)
+             .replace(/<!--#workslist\s*-->/, worksList)
              .replaceAll("__SITE_URL__", SITE);
   writeFileSync(join("dist", f), html);
 }
@@ -207,6 +258,48 @@ writeFileSync("dist/live.html", page({ title: "ライブ・出演情報｜大村
     ${upcoming.length ? `<ol class="live-list">${upcoming.map(liveCard).join("\n    ")}</ol>` : `<p class="muted reveal">現在決まっている公演はありません。最新情報は Instagram でお知らせします。</p>`}
   </section>
   ${past.length ? `<section class="section wrap" aria-labelledby="past-h"><h2 id="past-h" class="eyebrow">Past</h2><ol class="live-list past">${past.slice(0, 20).map(liveCard).join("\n    ")}</ol></section>` : ""}`));
+/* ---------- /discography/<id>（作品ごとのページ） ---------- */
+mkdirSync("dist/discography", { recursive: true });
+if (existsSync("content/works/img")) cpSync("content/works/img", "dist/assets/works", { recursive: true });
+works.forEach((w) => {
+  const url = `${SITE}${workUrl(w)}`;
+  const isMusic = /アルバム|シングル|EP|album|single/i.test(w.type);
+  const item = { "@type": isMusic ? "MusicAlbum" : "CreativeWork", name: w.title, url, ...(w.date ? { datePublished: w.date } : {}),
+    ...(isMusic ? { byArtist: w.artist ? { "@type": "MusicGroup", name: w.artist } : { "@id": `${SITE}/#person` }, recordLabel: { "@type": "Organization", name: conf.label } } : { creator: { "@id": `${SITE}/#person` } }),
+    ...(w.image ? { image: `${SITE}${w.image}` } : {}), ...(w.catalog ? { catalogNumber: w.catalog } : {}),
+    ...(isMusic && w.discs.length ? { numTracks: w.discs.reduce((n, d) => n + d.tracks.length, 0), track: w.discs.flatMap((d) => d.tracks).map((t, i) => ({ "@type": "MusicRecording", name: t, position: i + 1 })) } : {}),
+    ...(w.price ? { offers: { "@type": "Offer", price: String(w.price), priceCurrency: "JPY", ...(w.links[0] ? { url: w.links[0].url } : {}) } } : {}) };
+  const crumbs = { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "ホーム", item: `${SITE}/` },
+    { "@type": "ListItem", position: 2, name: "作品", item: `${SITE}/works` }, { "@type": "ListItem", position: 3, name: w.title, item: url }] };
+  const desc = w.catch || w.description.split("\n")[0] || `${w.title}${w.artist ? ` / ${w.artist}` : ""}。${w.type || "作品"}${w.date ? `（${dotDate(w.date)}）` : ""}。`;
+  const [main, ...more] = w.links;
+  const others = works.filter((x) => x.id !== w.id).slice(0, 6);
+  writeFileSync(`dist/discography/${w.id}.html`, page({ title: `${w.title}｜作品｜大村優介 Yusuke Omura`, description: desc.slice(0, 120), path: workUrl(w),
+    image: w.image || undefined, extraLd: [item, crumbs], bodyClass: "page-work" }, "works", `
+  <article class="wrap work">
+    <a class="back reveal" href="/works">← Works</a>
+    <div class="work-grid">
+      <div class="work-jacket img-reveal">${pic(w, "", false)}</div>
+      <div class="work-info">
+        <p class="work-meta">${w.date ? `<time datetime="${w.date}">${dotDate(w.date)}</time>` : ""}${w.type ? `<span class="badge">${esc(w.type)}</span>` : ""}</p>
+        <h1 class="work-title">${esc(w.title)}</h1>
+        ${w.artist ? `<p class="work-artist">${esc(w.artist)}</p>` : ""}
+        ${w.catch ? `<p class="work-catch">${esc(w.catch)}</p>` : ""}
+        ${w.price || w.catalog ? `<div class="work-buy-info">${w.price ? `<p class="work-price">${yen(w.price)}<small>税込</small></p>` : ""}${w.catalog ? `<p class="work-catalog mono">${esc(w.catalog)}</p>` : ""}</div>` : ""}
+        ${main ? `<div class="work-links"><a class="btn btn-solid" href="${esc(main.url)}" target="_blank" rel="noopener">${esc(main.label)} <span class="arrow">↗</span></a>${more.map((l) => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} <span class="arrow">↗</span></a>`).join("")}</div>` : ""}
+        ${w.discs.length ? w.discs.map((d) => `${d.title ? `<h2 class="eyebrow disc-title">${esc(d.title)}</h2>` : ""}<ol class="tracklist">${d.tracks.map((t, i) => `<li><span class="tl-no mono">${i + 1}</span><span class="tl-name">${esc(t)}</span></li>`).join("")}</ol>`).join("") : ""}
+        ${w.description ? `<div class="work-desc">${w.description.split(/\n{2,}|\n/).map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""}
+        ${w.notes ? `<div class="work-notes">${w.notes.split("\n").map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""}
+        ${w.credits.length ? `<h2 class="eyebrow">Credits</h2><dl class="credits">${w.credits.map((c) => `<div><dt>${esc(c.role)}</dt><dd>${esc(c.name)}</dd></div>`).join("")}</dl>` : ""}
+      </div>
+    </div>
+  </article>
+  ${others.length ? `<section class="section wrap" aria-labelledby="more-h">
+    <h2 id="more-h" class="eyebrow">Latest Works</h2>
+    <ol class="disco-grid">${others.map(discoCard).join("\n    ")}</ol>
+    <a class="btn reveal" href="/works">All works <span class="arrow">→</span></a>
+  </section>` : ""}`));
+});
 // 記事の末尾に「この記事を書いた人」: 検索から来た人をプロフィール・ライブ・アプリへつなぐ（全記事共通）
 const authorBox = `<aside class="wrap author-box reveal" aria-labelledby="author-h">
       <p class="eyebrow" id="author-h">この記事を書いた人</p>
@@ -256,7 +349,7 @@ ${posts.slice(0, 30).map((p) => `<item><title>${xml(p.title)}</title><link>${SIT
 </channel></rss>
 `);
 const urls = readdirSync("src/pages").filter((f) => f.endsWith(".html") && f !== "404.html")
-  .map((f) => `  <url><loc>${SITE}/${f === "index.html" ? "" : f.replace(".html", "")}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>`).join("\n") + `\n  <url><loc>${SITE}/live</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>\n  <url><loc>${SITE}/blog/</loc><lastmod>${posts[0]?.date || new Date().toISOString().slice(0, 10)}</lastmod></url>`
+  .map((f) => `  <url><loc>${SITE}/${f === "index.html" ? "" : f.replace(".html", "")}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>`).join("\n") + `\n  <url><loc>${SITE}/live</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>${works.map((w) => `\n  <url><loc>${SITE}${workUrl(w)}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>`).join("")}\n  <url><loc>${SITE}/blog/</loc><lastmod>${posts[0]?.date || new Date().toISOString().slice(0, 10)}</lastmod></url>`
   + posts.map((p) => `\n  <url><loc>${SITE}/blog/${p.slug}</loc><lastmod>${(p.modifiedTime || p.date).slice(0, 10)}</lastmod></url>`).join("");
 writeFileSync("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 if (conf.indexNowKey) writeFileSync(`dist/${conf.indexNowKey}.txt`, conf.indexNowKey);
