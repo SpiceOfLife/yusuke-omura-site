@@ -80,7 +80,7 @@ jobs:
         run: |
           sleep 15
           base="${{ vars.SITE_URL || 'https://yusuke-omura.pages.dev' }}"
-          for p in / /profile /works /numbers /lab /live /services /blog/; do
+          for p in / /profile /works /numbers /lab /live /services /discography/faint-traces /blog/; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "$base$p"); echo "$p $code"; test "$code" = 200
           done
       - name: 検索エンジンに更新を知らせる（IndexNow：Bing など）
