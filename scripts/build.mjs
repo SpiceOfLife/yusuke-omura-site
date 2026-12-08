@@ -134,6 +134,21 @@ const latestPosts = postsEarly.length ? `<section class="section wrap latest-pos
     </li>`).join("\n    ")}</ol>
     <a class="btn reveal" href="/blog/">All posts <span class="arrow">→</span></a>
   </section>` : "";
+/* ---------- services（content/services.json ← Google スプレッドシート「公式サイト 料金表」） ---------- */
+const svc = existsSync("content/services.json") ? JSON.parse(readFileSync("content/services.json", "utf8")) : { sections: [], notes: [] };
+const yen = (n) => `¥${n.toLocaleString("ja-JP")}`;
+const servicesHtml = svc.sections.map((s, si) => `<section class="${si ? "section " : ""}wrap" aria-labelledby="price-${si}-h">
+    <p class="eyebrow">${si ? "Services" : "Price list"}</p>
+    <h2 id="price-${si}-h" class="h2 split rise">${esc(s.title)}</h2>
+    <ul class="price-list">
+      ${s.items.map((it) => `<li class="reveal">
+        <span class="p-name">${esc(it.name)}</span>
+        <span class="p-note">${esc(it.note || "")}</span>
+        <span class="p-price">${it.price == null ? "<b>お見積り</b>" : `<b>${yen(it.price)}</b>${it.unit ? `<small>/ ${esc(it.unit)}</small>` : ""}`}</span>
+      </li>`).join("\n      ")}
+    </ul>
+  </section>`).join("\n\n  ");
+const servicesNotes = svc.notes.length ? `<ul class="price-notes">\n        ${svc.notes.map((n) => `<li>${esc(n)}</li>`).join("\n        ")}\n      </ul>` : "";
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist", { recursive: true });
 cpSync("src/assets", "dist/assets", { recursive: true });
@@ -146,6 +161,8 @@ for (const f of readdirSync("src/pages").filter((f) => f.endsWith(".html"))) {
              .replace(/<!--#footer\s*-->/, footer())
              .replace(/<!--#nextlive\s*-->/, nextLive)
              .replace(/<!--#latestposts\s*-->/, latestPosts)
+             .replace(/<!--#services\s*-->/, servicesHtml)
+             .replace(/<!--#servicesnotes\s*-->/, servicesNotes)
              .replaceAll("__SITE_URL__", SITE);
   writeFileSync(join("dist", f), html);
 }

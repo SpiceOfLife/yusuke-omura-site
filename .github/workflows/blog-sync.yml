@@ -1,5 +1,5 @@
-# Google Drive の blog フォルダ（YYYYMMDD_タイトル の Google ドキュメント）を読み、
-# 記事の作成・更新・削除があれば main にコミットして、CI（検査 → 本番公開）を実行する。
+# Google Drive の blog フォルダ（YYYYMMDD_タイトル の Google ドキュメント）と料金表スプレッドシートを読み、
+# 記事や料金の作成・更新・削除があれば main にコミットして、CI（検査 → 本番公開）を実行する。
 #   - 1日3回（日本時間 7:07 / 12:07 / 19:07）自動実行（予約投稿もこのタイミングで公開される）
 #     ※ 以前は30分ごとだったが、Actions の実行時間を使い切るため回数を減らした
 #   - すぐ公開したいときは Actions 画面の「Run workflow」から手動で実行する
@@ -42,14 +42,21 @@ jobs:
           GOOGLE_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
           BLOG_FOLDER_ID: ${{ vars.BLOG_FOLDER_ID }}
         run: npm run sync:blog
+      # 料金ページ（/services）: Drive のスプレッドシート「公式サイト 料金表」から content/services.json を作る
+      # 読めなかったときは前回の内容のまま（ブログの同期は止めない）
+      - name: 料金表を同期
+        continue-on-error: true
+        env:
+          GOOGLE_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: npm run sync:services
       - id: commit
         name: 変更があればコミット
         run: |
-          git add -A content/blog
+          git add -A content/blog content/services.json
           if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; echo "変更なし"; exit 0; fi
           git config user.name "blog-sync[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "blog: Google Drive から同期 ($(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M'))"
+          git commit -m "sync: Google Drive から同期 ($(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M'))"
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
 

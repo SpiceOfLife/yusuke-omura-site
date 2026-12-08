@@ -10,7 +10,8 @@
     "test": "playwright test",
     "deploy": "npm run build && npm run check && wrangler pages deploy dist --project-name yusuke-omura --branch main",
     "sync:blog": "node scripts/sync-blog.mjs",
-    "test:sync": "node --test tests/sync-blog.test.mjs"
+    "test:sync": "node --test tests/sync-blog.test.mjs tests/sync-services.test.mjs",
+    "sync:services": "node scripts/sync-services.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
