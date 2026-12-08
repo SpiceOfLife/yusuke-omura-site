@@ -474,3 +474,15 @@ p { margin: 0 0 1em; }
 .related { max-width: 760px; margin: clamp(60px, 9vw, 110px) auto 0; }
 .related .post-card a { grid-template-columns: 7em minmax(0, 1fr) auto; padding: 18px 0; }
 @media (max-width: 640px) { .related .post-card a { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- services: price list ---------- */
+.price-list { list-style: none; margin: 40px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.price-list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 20px; align-items: baseline; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.p-name { font-family: var(--display); font-variation-settings: "wdth" 80, "wght" 620; font-size: clamp(20px, 2.6vw, 32px); line-height: 1.2; }
+.p-note { font-size: 13px; color: var(--muted); }
+.p-price { font-family: var(--mono); color: var(--brass); white-space: nowrap; text-align: right; }
+.p-price b { font-weight: 500; font-size: clamp(18px, 2vw, 24px); }
+.p-price small { font-size: 12px; color: var(--muted); margin-left: .4em; }
+@media (max-width: 700px) { .price-list li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; } .p-note { grid-column: 1; grid-row: 2; } .p-price { grid-row: 1 / span 2; grid-column: 2; align-self: center; } }
+.price-notes { margin: 0 0 28px; padding-left: 1.2em; color: var(--muted); }
+.price-notes li { margin: .3em 0; }

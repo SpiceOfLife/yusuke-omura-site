@@ -9,7 +9,7 @@ import { marked } from "marked";
 
 const conf = JSON.parse(readFileSync("site.config.json", "utf8"));
 const SITE = (process.env.SITE_URL || conf.siteUrl).replace(/\/$/, "");
-const NAV = [["home", "/", "Home"], ["profile", "/profile", "Profile"], ["works", "/works", "Works"], ["numbers", "/numbers", "Numbers"], ["live", "/live", "Live"], ["lab", "/lab", "Lab"], ["blog", "/blog/", "Blog"]];
+const NAV = [["home", "/", "Home"], ["profile", "/profile", "Profile"], ["works", "/works", "Works"], ["numbers", "/numbers", "Numbers"], ["live", "/live", "Live"], ["lab", "/lab", "Lab"], ["services", "/services", "Services"], ["blog", "/blog/", "Blog"]];
 const attrs = (s) => Object.fromEntries([...s.matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
@@ -28,7 +28,7 @@ const PERSON = {
   knowsAbout: ["Jazz", "Piano", "Trumpet", "Composition", "Arrangement", "Mixing", "Mastering"],
   sameAs: [conf.youtube, conf.instagram, conf.facebook, conf.apps].filter(Boolean),
 };
-const PAGE_NAMES = { "/profile": "プロフィール", "/works": "作品", "/numbers": "数字で見る大村優介", "/lab": "Lab", "/live": "ライブ", "/blog/": "ブログ" };
+const PAGE_NAMES = { "/profile": "プロフィール", "/works": "作品", "/numbers": "数字で見る大村優介", "/lab": "Lab", "/services": "料金・ご依頼", "/live": "ライブ", "/blog/": "ブログ" };
 const ld = (path, title, extra = []) => {
   const graph = [PERSON, { "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`, name: conf.siteName, alternateName: ["Yusuke Omura 公式サイト", "大村優介 公式サイト", "Yusuke Omura"], inLanguage: "ja", publisher: { "@id": `${SITE}/#person` } },
     { "@type": path === "/" ? "ProfilePage" : "WebPage", url: `${SITE}${path}`, name: title, isPartOf: { "@id": `${SITE}/#website` }, about: { "@id": `${SITE}/#person` }, ...(path === "/" ? { mainEntity: { "@id": `${SITE}/#person` } } : {}) }];
