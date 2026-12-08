@@ -11,7 +11,7 @@ Cloudflare Pages（プロジェクト名 yusuke-omura）で公開する静的サ
 | `/works` | アルバム・作品・映像・レーベル | ジャケットの傾き＋レコードが滑り出す、回転するレーベルスタンプ |
 | `/numbers` | 数字で見る大村優介 | カウントアップ、年数のガントバー、楽器のワッフル図、制作工程のリング、編成のドット |
 | `/live` | ライブ・出演情報（`content/live.json` から生成。予定は MusicEvent の構造化データ付き。トップにも「Next Live」として次の公演を表示） | 公演の追加は live.json に1件足すだけ。日付が過ぎると自動で Past へ |
-| `/services` | 料金・お仕事のご依頼（レコーディング・ミックス・マスタリング・演奏・ライブサポート） | 料金の行が順に浮かび上がる |
+| `/services` | 料金・お仕事のご依頼（`content/services.json` から生成。中身は Google スプレッドシート「公式サイト 料金表」で編集） | 料金の行が順に浮かび上がる |
 | `/lab` | ours-blanc のWebアプリ | 傾くカード、イコライザー／チューナー針のアニメーション |
 
 動きはすべて OS の「視差効果を減らす」設定に従って止まります。
@@ -88,3 +88,20 @@ Google Drive の `blog` フォルダに **`YYYYMMDD_タイトル`** という名
 | Secret | `GCP_SA_KEY` | サービスアカウント鍵を使う場合の JSON |
 
 サービスアカウントには Google Drive API を有効にしたプロジェクトで作成し、blog フォルダを **閲覧者** として共有します。
+
+## 料金表（Google スプレッドシート連携）
+
+`/services` の料金は、Google Drive のスプレッドシート **「公式サイト 料金表」**（ID は `site.config.json` の `servicesSheetId`）から作ります。
+
+| 列 | 内容 |
+|---|---|
+| 区分 | 見出しになる（Recording & Mix / Play など）。`注記` の行はページ下の注意書きになる |
+| 項目 / 説明 | サービス名と、その下の小さな説明 |
+| 金額（税抜・円） | 空欄なら「お見積り」と表示 |
+| 単位 | 「/ 曲」などの単位 |
+| サイトに表示 | チェックを外すとサイトに出さない |
+
+- 行の並び順がそのまま表示順。行を足す・消す・金額を書き換えるだけで反映されます。
+- 反映はブログと同じ同期（`.github/workflows/blog-sync.yml`、1日3回）。すぐ出したいときは Actions の「Run workflow」。
+- スプレッドシートはブログ同期用のサービスアカウントに **閲覧者** として共有済み。
+- 手元で試す: `SERVICES_SOURCE_CSV=tests/fixtures/services/sheet.csv npm run sync:services && npm run build`
