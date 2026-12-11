@@ -1,0 +1,171 @@
+[
+  {
+    "id": "faint-traces",
+    "date": "2026-09-21",
+    "type": "アルバム",
+    "title": "Faint traces of vague emotions, revealed through irregular waves",
+    "artist": "Yusuke Omura",
+    "catch": "",
+    "price": null,
+    "catalog": "SRKM-0004",
+    "links": [
+      {
+        "label": "YouTube",
+        "url": "https://www.youtube.com/@yusukemusic0726"
+      }
+    ],
+    "discs": [
+      {
+        "title": "",
+        "tracks": [
+          "Faint traces of vague emotions",
+          "Shade of Sincerity",
+          "Autolyse",
+          "Interlude I",
+          "Nightmare",
+          "Weave a poem of dawn",
+          "Everybody needs something to believe in",
+          "Whirl of Time",
+          "Interlude II",
+          "At dusk",
+          "Smilin’ at a radiant sky",
+          "Revealed through irregular waves"
+        ]
+      }
+    ],
+    "credits": [
+      {
+        "role": "Composition / Arrangement / All Instruments",
+        "name": "Yusuke Omura"
+      },
+      {
+        "role": "Vocals",
+        "name": "Hazuki Ono (tr.5, 7, 11)"
+      },
+      {
+        "role": "Lyrics",
+        "name": "Yusuke Omura (tr.11), Hazuki Ono (tr.5, 7)"
+      },
+      {
+        "role": "Mix / Mastering",
+        "name": "Yusuke Omura"
+      },
+      {
+        "role": "Artwork",
+        "name": "Yusuke Omura"
+      },
+      {
+        "role": "Label",
+        "name": "Shirokuma Records"
+      }
+    ],
+    "description": "",
+    "notes": "",
+    "image": "/assets/img/album-faint-traces.jpg"
+  },
+  {
+    "id": "area-no9-shibuya-www",
+    "date": "2025",
+    "type": "ライブ",
+    "title": "Area No.9 at Shibuya WWW",
+    "artist": "CARATORIUM",
+    "catch": "",
+    "price": null,
+    "catalog": "",
+    "links": [],
+    "discs": [],
+    "credits": [
+      {
+        "role": "Piano",
+        "name": "大村優介"
+      }
+    ],
+    "description": "",
+    "notes": "",
+    "image": null
+  },
+  {
+    "id": "fractal-sky",
+    "date": "2024",
+    "type": "作曲",
+    "title": "Fractal Sky",
+    "artist": "CARATORIUM / Early Reflection (Pony Canyon)",
+    "catch": "",
+    "price": null,
+    "catalog": "",
+    "links": [],
+    "discs": [],
+    "credits": [
+      {
+        "role": "Composition",
+        "name": "大村優介"
+      }
+    ],
+    "description": "",
+    "notes": "",
+    "image": null
+  },
+  {
+    "id": "a-plain-weave",
+    "date": "2024",
+    "type": "オリジナル",
+    "title": "a plain weave",
+    "artist": "Yusuke Omura",
+    "catch": "録れコン2024 Finalist",
+    "price": null,
+    "catalog": "",
+    "links": [],
+    "discs": [],
+    "credits": [],
+    "description": "",
+    "notes": "",
+    "image": null
+  },
+  {
+    "id": "hello-goodbye",
+    "date": "2023",
+    "type": "参加作品",
+    "title": "Hello Goodbye",
+    "artist": "Yusuke Omura / Yugo Moriura Duo",
+    "catch": "",
+    "price": null,
+    "catalog": "",
+    "links": [
+      {
+        "label": "購入 / 再生する",
+        "url": "https://linkcloud.mu/95f8ad46"
+      }
+    ],
+    "discs": [],
+    "credits": [],
+    "description": "",
+    "notes": "",
+    "image": null
+  },
+  {
+    "id": "the-gift-of-time",
+    "date": "2023",
+    "type": "映像",
+    "title": "THE GIFT OF TIME －時と生きる－",
+    "artist": "SEIKO Documentary",
+    "catch": "",
+    "price": null,
+    "catalog": "",
+    "links": [
+      {
+        "label": "YouTube",
+        "url": "https://youtu.be/glESRWaDax4"
+      }
+    ],
+    "discs": [],
+    "credits": [
+      {
+        "role": "Piano",
+        "name": "大村優介"
+      }
+    ],
+    "description": "",
+    "notes": "",
+    "image": null
+  }
+]
