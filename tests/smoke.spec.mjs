@@ -65,3 +65,11 @@ test("ブログ一覧が表示され、記事があれば記事ページも開�
     expect(ld).toContain("BlogPosting");
   }
 });
+
+test("ライブの曜日が日付と合っている", async ({ page }) => {
+  await page.goto("/live");
+  for (const t of await page.locator(".lc-date").all()) {
+    const [y, m, d] = (await t.getAttribute("datetime")).split("-").map(Number);
+    await expect(t).toContainText(`(${"日月火水木金土"[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]})`);
+  }
+});

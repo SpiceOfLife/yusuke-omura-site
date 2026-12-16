@@ -100,7 +100,7 @@ const footer = () => `<footer class="site-foot">
 const todayJst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const lives = (existsSync("content/live.json") ? JSON.parse(readFileSync("content/live.json", "utf8")) : []).sort((a, b) => a.date.localeCompare(b.date));
 const upcoming = lives.filter((l) => l.date >= todayJst), past = lives.filter((l) => l.date < todayJst).reverse();
-const dow = (d) => "日月火水木金土"[new Date(d + "T00:00:00+09:00").getUTCDay()];
+const dow = (d) => "日月火水木金土"[new Date(d + "T00:00:00Z").getUTCDay()]; // 日付だけを見る（+09:00 で読むと UTC では前日になり曜日が1つずれる）
 const liveDate = (l) => `${l.date.replaceAll("-", ".")} (${dow(l.date)})`;
 const eventLd = (l) => ({ "@type": "MusicEvent", name: `${l.title}｜大村優介`, startDate: `${l.date}T${l.start || "19:00"}:00+09:00`, ...(l.open ? { doorTime: `${l.date}T${l.open}:00+09:00` } : {}),
   eventStatus: "https://schema.org/EventScheduled", eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
