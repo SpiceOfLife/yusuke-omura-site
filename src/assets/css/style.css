@@ -643,3 +643,5 @@ body::before, .cursor, .curtain { display: none !important; }
 .foot-row a:hover, .feature-title a:hover, .disco-card a:hover .dc-title { color: var(--ob-accent); }
 .stamp { animation: none; }
 .vinyl::after { background: var(--ob-accent); }
+/* Chromium (Android, no SF Pro) crashes laying out balanced headings in the system display stack — wrap normally */
+.release-title, .feature-title, .work-title, .post-title { text-wrap: wrap; }
