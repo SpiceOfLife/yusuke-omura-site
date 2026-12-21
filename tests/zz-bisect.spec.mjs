@@ -6,7 +6,10 @@ const mark = css.indexOf("/* ===================================================
 const base = css.slice(0, mark), layer = css.slice(mark);
 const rules = layer.split("\n").filter((l) => /^[^ /]/.test(l) && l.includes("{"));
 const variants = [["full", css], ["no-layer", base], ["no-ob-tokens", css, true]];
-for (let i = 0; i < rules.length; i++) variants.push([`minus#${i} ${rules[i].slice(0, 60)}`, css.replace(rules[i], "")]);
+const rootBlock = layer.slice(layer.indexOf(":root {"), layer.indexOf("}", layer.indexOf(":root {")) + 1);
+for (const decl of rootBlock.match(/--[\w-]+:\s*[^;]+;/g)) variants.push([`minus ${decl}`, css.replace(rootBlock, rootBlock.replace(decl, ""))]);
+variants.push(["no-concat", css + "\n.pc-title,.post-title,.prose h1,.prose h2,.prose h3{font-family:var(--ob-font-display)}"]);
+variants.push(["no-text-wrap", css + "\n*{text-wrap:wrap !important}"]);
 test("bisect", async ({ browser }, info) => {
   test.skip(info.project.name !== "phone");
   test.setTimeout(600000);
