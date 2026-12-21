@@ -117,19 +117,26 @@ const liveCard = (l, i) => `<li class="live-card reveal" style="--i:${i}">
         ${l.url ? `<a class="lc-link" href="${l.url}" target="_blank" rel="noopener">詳細・ご予約 ↗</a>` : ""}
       </div>
     </li>`;
-const nextLive = upcoming[0] ? `<section class="section wrap next-live" aria-labelledby="next-live-h">
-    <p class="eyebrow" id="next-live-h">Next Live</p>
-    <ol class="live-list">${liveCard(upcoming[0], 0)}</ol>
-    <a class="btn reveal" href="/live">Schedule <span class="arrow">→</span></a>
-  </section>` : "";
+const nextLive = `<section class="panel panel-live" id="live" data-panel="Live" aria-labelledby="next-live-h">
+    <div class="panel-inner wrap">
+      <p class="eyebrow">Next Live</p>
+      ${upcoming[0] ? `<h2 id="next-live-h" class="h2">${liveDate(upcoming[0])}</h2>
+      <ol class="live-list">${liveCard(upcoming[0], 0)}</ol>` : `<h2 id="next-live-h" class="h2">次のライブは準備中です</h2>
+      <p class="lead">決まりしだい、このサイトと Instagram でお知らせします。</p>`}
+      <div class="panel-actions"><a class="btn" href="/live">Schedule <span class="arrow">→</span></a><a class="btn" href="${conf.instagram}" target="_blank" rel="noopener">Instagram ↗</a></div>
+    </div>
+  </section>`;
 
 const postsEarly = existsSync("content/blog/posts.json") ? JSON.parse(readFileSync("content/blog/posts.json", "utf8")) : [];
-const latestPosts = postsEarly.length ? `<section class="section wrap latest-posts" aria-labelledby="latest-posts-h">
-    <p class="eyebrow" id="latest-posts-h">Blog</p>
-    <ol class="post-grid">${postsEarly.slice(0, 3).map((p, i) => `<li class="post-card reveal" style="--i:${i}">
+const latestPosts = postsEarly.length ? `<section class="panel panel-blog" id="blog" data-panel="Blog" aria-labelledby="latest-posts-h">
+    <div class="panel-inner wrap">
+      <p class="eyebrow">Blog</p>
+      <h2 id="latest-posts-h" class="h2">最近のこと</h2>
+      <ol class="post-grid">${postsEarly.slice(0, 3).map((p, i) => `<li class="post-card" style="--i:${i}">
       <a href="/blog/${p.slug}"><time class="pc-date" datetime="${p.date}">${p.date.replaceAll("-", ".")}</time><span class="pc-title">${esc(p.title)}</span><span class="pc-arrow" aria-hidden="true">→</span></a>
     </li>`).join("\n    ")}</ol>
-    <a class="btn reveal" href="/blog/">All posts <span class="arrow">→</span></a>
+      <div class="panel-actions"><a class="btn" href="/blog/">All posts <span class="arrow">→</span></a></div>
+    </div>
   </section>` : "";
 /* ---------- services（content/services.json ← Google スプレッドシート「公式サイト 料金表」） ---------- */
 const svc = existsSync("content/services.json") ? JSON.parse(readFileSync("content/services.json", "utf8")) : { sections: [], notes: [] };
