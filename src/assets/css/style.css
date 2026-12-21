@@ -708,3 +708,12 @@ body.on-hero .panel-dots i { background: rgba(255,255,255,.5); }
 body.on-hero .panel-dots a[aria-current] i { background: #fff; }
 @media (max-width: 640px) { .panel-dots { right: 6px; } .panel-dots .pd-label { display: none; } }
 @media (max-width: 640px) { .page-home .panel-inner { padding-right: 34px; } }
+
+/* Google Fonts: Inter (Latin, closest to SF Pro) + Noto Sans JP (Japanese), JetBrains Mono for code */
+:root {
+  --ob-font: "Inter", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", system-ui, sans-serif;
+  --ob-font-display: "Inter", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", system-ui, sans-serif;
+  --ob-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --display: var(--ob-font-display); --body: var(--ob-font); --mono: var(--ob-font);
+}
+.hero-name, .h2, .release-title, .feature-title, .work-title, .post-title, .foot-big, .tiles b { letter-spacing: -.022em; }
