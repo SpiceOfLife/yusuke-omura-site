@@ -552,7 +552,7 @@ body::before, .cursor, .curtain { display: none !important; }
 .progress { height: 2px; }
 
 /* navigation bar (material, like a toolbar) */
-.site-head, body.scrolled .site-head { mix-blend-mode: normal; background: var(--ob-material); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+.site-head, body.scrolled .site-head { mix-blend-mode: normal; background: color-mix(in srgb, var(--ob-grouped) 94%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none;
   border-bottom: .5px solid var(--ob-separator); padding-block: calc(8px + env(safe-area-inset-top, 0px)) 8px; min-height: 52px; }
 .logo { color: var(--ob-label); font: 700 17px/22px var(--ob-font-display); letter-spacing: 0; }
 .logo span { transform: none !important; }
