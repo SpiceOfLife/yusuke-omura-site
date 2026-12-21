@@ -544,7 +544,7 @@ p { margin: 0 0 1em; }
   --display: var(--ob-font-display); --body: var(--ob-font); --mono: var(--ob-font);
   color-scheme: light dark;
 }
-*, *::before, *::after { font-variation-settings: normal !important; }
+
 body { font-size: 17px; line-height: 1.7; }
 body::before, .cursor, .curtain { display: none !important; }
 ::selection { background: color-mix(in srgb, var(--ob-accent) 30%, transparent); color: inherit; }
