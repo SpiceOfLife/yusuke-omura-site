@@ -73,3 +73,14 @@ test("ライブの曜日が日付と合っている", async ({ page }) => {
     await expect(t).toContainText(`(${"日月火水木金土"[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]})`);
   }
 });
+
+test("トップは1画面ずつのパネルで、横の目次から移動できる", async ({ page }) => {
+  await page.goto("/");
+  const vh = await page.evaluate(() => innerHeight);
+  const heights = await page.$$eval("main .panel", (ps) => ps.map((p) => p.getBoundingClientRect().height));
+  expect(heights.length).toBeGreaterThanOrEqual(5);
+  for (const h of heights) expect(h).toBeGreaterThanOrEqual(vh - 1);
+  await expect(page.locator(".panel-dots a")).toHaveCount(heights.length);
+  await page.locator('.panel-dots a[href="#release"]').click({ force: true });
+  await expect(page.locator('.panel-dots a[href="#release"]')).toHaveAttribute("aria-current", "");
+});
