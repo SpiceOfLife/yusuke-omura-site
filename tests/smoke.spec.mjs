@@ -65,3 +65,14 @@ test("ブログ一覧が表示され、記事があれば記事ページも開�
     expect(ld).toContain("BlogPosting");
   }
 });
+
+test("トップは1画面ずつのパネルで、横の目次から移動できる", async ({ page }) => {
+  await page.goto("/");
+  const vh = await page.evaluate(() => innerHeight);
+  const heights = await page.$$eval("main .panel", (ps) => ps.map((p) => p.getBoundingClientRect().height));
+  expect(heights.length).toBeGreaterThanOrEqual(5);
+  for (const h of heights) expect(h).toBeGreaterThanOrEqual(vh - 1);
+  await expect(page.locator(".panel-dots a")).toHaveCount(heights.length);
+  await page.locator('.panel-dots a[href="#release"]').click({ force: true });
+  await expect(page.locator('.panel-dots a[href="#release"]')).toHaveAttribute("aria-current", "");
+});

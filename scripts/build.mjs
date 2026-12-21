@@ -55,14 +55,16 @@ ${conf.googleSiteVerification ? `<meta name="google-site-verification" content="
 ${image ? "" : `<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n`}
 <meta property="og:image:alt" content="大村優介 Yusuke Omura">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0A1220">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/img/icon-192.png" type="image/png" sizes="192x192">
 <link rel="icon" href="/assets/img/icon-96.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=IBM+Plex+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Noto+Sans+JP:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/css/ob-design.css">
 <link rel="stylesheet" href="/assets/css/style.css">
 <link rel="alternate" type="application/rss+xml" title="${esc(conf.siteName)} Blog" href="/blog/feed.xml">
 <script type="application/ld+json">${JSON.stringify(ld(path, title, extraLd)).replace(/</g, "\\u003c")}</script>`;
@@ -118,19 +120,26 @@ const liveCard = (l, i) => `<li class="live-card reveal" style="--i:${i}">
         ${l.url ? `<a class="lc-link" href="${l.url}" target="_blank" rel="noopener">詳細・ご予約 ↗</a>` : ""}
       </div>
     </li>`;
-const nextLive = upcoming[0] ? `<section class="section wrap next-live" aria-labelledby="next-live-h">
-    <p class="eyebrow" id="next-live-h">Next Live</p>
-    <ol class="live-list">${liveCard(upcoming[0], 0)}</ol>
-    <a class="btn reveal" href="/live">Schedule <span class="arrow">→</span></a>
-  </section>` : "";
+const nextLive = `<section class="panel panel-live" id="live" data-panel="Live" aria-labelledby="next-live-h">
+    <div class="panel-inner wrap">
+      <p class="eyebrow">Next Live</p>
+      ${upcoming[0] ? `<h2 id="next-live-h" class="h2">${liveDate(upcoming[0])}</h2>
+      <ol class="live-list">${liveCard(upcoming[0], 0)}</ol>` : `<h2 id="next-live-h" class="h2">次のライブは準備中です</h2>
+      <p class="lead">決まりしだい、このサイトと Instagram でお知らせします。</p>`}
+      <div class="panel-actions"><a class="btn" href="/live">Schedule <span class="arrow">→</span></a><a class="btn" href="${conf.instagram}" target="_blank" rel="noopener">Instagram ↗</a></div>
+    </div>
+  </section>`;
 
 const postsEarly = existsSync("content/blog/posts.json") ? JSON.parse(readFileSync("content/blog/posts.json", "utf8")) : [];
-const latestPosts = postsEarly.length ? `<section class="section wrap latest-posts" aria-labelledby="latest-posts-h">
-    <p class="eyebrow" id="latest-posts-h">Blog</p>
-    <ol class="post-grid">${postsEarly.slice(0, 3).map((p, i) => `<li class="post-card reveal" style="--i:${i}">
+const latestPosts = postsEarly.length ? `<section class="panel panel-blog" id="blog" data-panel="Blog" aria-labelledby="latest-posts-h">
+    <div class="panel-inner wrap">
+      <p class="eyebrow">Blog</p>
+      <h2 id="latest-posts-h" class="h2">最近のこと</h2>
+      <ol class="post-grid">${postsEarly.slice(0, 3).map((p, i) => `<li class="post-card" style="--i:${i}">
       <a href="/blog/${p.slug}"><time class="pc-date" datetime="${p.date}">${p.date.replaceAll("-", ".")}</time><span class="pc-title">${esc(p.title)}</span><span class="pc-arrow" aria-hidden="true">→</span></a>
     </li>`).join("\n    ")}</ol>
-    <a class="btn reveal" href="/blog/">All posts <span class="arrow">→</span></a>
+      <div class="panel-actions"><a class="btn" href="/blog/">All posts <span class="arrow">→</span></a></div>
+    </div>
   </section>` : "";
 /* ---------- services（content/services.json ← Google スプレッドシート「公式サイト 料金表」） ---------- */
 const svc = existsSync("content/services.json") ? JSON.parse(readFileSync("content/services.json", "utf8")) : { sections: [], notes: [] };
