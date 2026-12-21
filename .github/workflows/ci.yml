@@ -40,6 +40,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run check
+      - run: npx playwright test --project=phone -g "ブログ" --reporter=line
+        env: { DEBUG: "pw:browser" }
+        continue-on-error: true
       - run: npm test
       - uses: actions/upload-artifact@v6
         with: { name: dist, path: dist, include-hidden-files: true, retention-days: 7 }
