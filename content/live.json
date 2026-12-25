@@ -12,5 +12,22 @@
     "price": 3500,
     "priceNote": "¥3,500 + 1drink",
     "url": "https://www.instagram.com/___yusukeomura___/"
+  },
+  {
+    "date": "2027-01-09",
+    "open": "13:00",
+    "start": "14:00",
+    "title": "Blenderman × Lawns 2man Live",
+    "venue": "neonera music hall CAFE & BAR",
+    "address": "神奈川県川崎市高津区久本1-16-21 フィオーレの森内2階（溝の口）",
+    "locality": "川崎市",
+    "region": "神奈川県",
+    "sets": [
+      { "band": "Blenderman", "time": "14:00–14:50", "members": ["大村優介 (pf/keys/synthbass/vocoder)", "熊谷友也 (tp/flh/keys/vocoder)", "安江真一 (dr)"] },
+      { "band": "Lawns", "time": "15:10–16:00", "members": ["本多航 (as)", "坂村洋輔 (ts)", "大村舞子 (key)", "柴田尚輝 (ba)", "金野遼太郎 (dr)"] }
+    ],
+    "price": 2000,
+    "priceNote": "¥2,000 + 1 order（学割 ¥1,500・大学生まで）",
+    "url": "https://tiget.net/events/541626"
   }
 ]
