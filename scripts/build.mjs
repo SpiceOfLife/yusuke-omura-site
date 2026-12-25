@@ -100,9 +100,10 @@ const footer = () => `<footer class="site-foot">
 
 /* ---------- live（content/live.json）: 予定は MusicEvent の構造化データ付きで出す ---------- */
 const todayJst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-const lives = (existsSync("content/live.json") ? JSON.parse(readFileSync("content/live.json", "utf8")) : []).sort((a, b) => a.date.localeCompare(b.date));
+const lives = (existsSync("content/live.json") ? JSON.parse(readFileSync("content/live.json", "utf8")) : []).sort((a, b) => a.date.localeCompare(b.date))
+  .map((l) => (l.sets ? { ...l, performers: l.sets.flatMap((s) => s.members) } : l)); // 対バンは sets にバンドごとの出演時間とメンバーを書く
 const upcoming = lives.filter((l) => l.date >= todayJst), past = lives.filter((l) => l.date < todayJst).reverse();
-const dow = (d) => "日月火水木金土"[new Date(d + "T00:00:00+09:00").getUTCDay()];
+const dow = (d) => "日月火水木金土"[new Date(d + "T00:00:00Z").getUTCDay()]; // 日付だけを見る（+09:00 で読むと UTC では前日になり曜日が1つずれる）
 const liveDate = (l) => `${l.date.replaceAll("-", ".")} (${dow(l.date)})`;
 const eventLd = (l) => ({ "@type": "MusicEvent", name: `${l.title}｜大村優介`, startDate: `${l.date}T${l.start || "19:00"}:00+09:00`, ...(l.open ? { doorTime: `${l.date}T${l.open}:00+09:00` } : {}),
   eventStatus: "https://schema.org/EventScheduled", eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
@@ -115,7 +116,7 @@ const liveCard = (l, i) => `<li class="live-card reveal" style="--i:${i}">
       <div class="lc-body">
         <h3 class="lc-title">${esc(l.title)}</h3>
         <p class="lc-venue">${esc(l.venue)}<span class="muted">　${esc(l.address || "")}</span></p>
-        ${l.performers?.length ? `<p class="lc-who">${l.performers.map(esc).join(" / ")}</p>` : ""}
+        ${l.sets ? l.sets.map((s) => `<p class="lc-who"><strong>${esc(s.band)}</strong> <span class="mono">${esc(s.time)}</span><br>${s.members.map(esc).join(" / ")}</p>`).join("\n        ") : l.performers?.length ? `<p class="lc-who">${l.performers.map(esc).join(" / ")}</p>` : ""}
         <p class="lc-meta mono">${l.open ? `OPEN ${l.open} / ` : ""}START ${l.start || ""}${l.priceNote ? ` ・ ${esc(l.priceNote)}` : ""}</p>
         ${l.url ? `<a class="lc-link" href="${l.url}" target="_blank" rel="noopener">詳細・ご予約 ↗</a>` : ""}
       </div>
