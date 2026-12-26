@@ -22,6 +22,7 @@ jobs:
     permissions: { contents: write, id-token: write }
     outputs:
       changed: ${{ steps.commit.outputs.changed }}
+      rollover: ${{ steps.rollover.outputs.rollover }}
     steps:
       - uses: actions/checkout@v6
         with: { ref: main }
@@ -65,10 +66,23 @@ jobs:
           git commit -m "sync: Google Drive から同期 ($(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M'))"
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
+      # ライブの Upcoming / Past の振り分けはビルド時に決まる（scripts/build.mjs の todayJst）。
+      # 記事に変更がない日は公開されず、終わった公演が Upcoming に残ってしまうため、
+      # 前日（日本時間）に公演があった日は、朝の実行（日本時間 10 時より前）で本番を作り直す
+      - id: rollover
+        name: 前日に公演があれば本番を作り直す
+        run: |
+          yesterday=$(TZ=Asia/Tokyo date -d yesterday +%F)
+          hour=$(TZ=Asia/Tokyo date +%H)
+          if [ "$hour" -lt 10 ] && [ -f content/live.json ] && node -e 'const y=process.argv[1];process.exit(JSON.parse(require("fs").readFileSync("content/live.json","utf8")).some(l=>l.date===y)?0:1)' "$yesterday"; then
+            echo "rollover=true" >> "$GITHUB_OUTPUT"; echo "$yesterday の公演を Past に移すため本番を作り直します"
+          else
+            echo "rollover=false" >> "$GITHUB_OUTPUT"
+          fi
 
   deploy:
     needs: sync
-    if: needs.sync.outputs.changed == 'true'
+    if: needs.sync.outputs.changed == 'true' || needs.sync.outputs.rollover == 'true'
     uses: ./.github/workflows/ci.yml
     with: { ref: main }
     secrets: inherit
