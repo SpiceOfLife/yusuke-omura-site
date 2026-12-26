@@ -471,6 +471,10 @@ p { margin: 0 0 1em; }
 
 /* ---------- blog: トップの最新記事・記事下の関連記事 ---------- */
 .latest-posts .btn { margin-top: 36px; }
+.author-box { max-width: 760px; margin: clamp(48px, 7vw, 80px) auto 0; padding: 24px 0 0; border-top: 1px solid currentColor; border-top-color: color-mix(in srgb, currentColor 20%, transparent); }
+.author-box .ab-name { font-size: 1.15em; margin: .4em 0 .3em; }
+.author-box .ab-bio { margin: 0 0 .8em; line-height: 1.8; }
+.author-box .ab-links { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .related { max-width: 760px; margin: clamp(60px, 9vw, 110px) auto 0; }
 .related .post-card a { grid-template-columns: 7em minmax(0, 1fr) auto; padding: 18px 0; }
 @media (max-width: 640px) { .related .post-card a { grid-template-columns: minmax(0, 1fr); } }
