@@ -40,5 +40,19 @@
     "price": 2000,
     "priceNote": "¥2,000 + 1 order（学割 ¥1,500・大学生まで）",
     "url": "https://tiget.net/events/541626"
+  },
+  {
+    "date": "2027-01-30",
+    "open": "18:00",
+    "start": "18:30",
+    "title": "Bar aLive presents Jazz Live & Session",
+    "venue": "Bar aLive（新宿）",
+    "address": "東京都新宿区歌舞伎町1-2-7 星座館ビル10階",
+    "locality": "新宿区",
+    "region": "東京都",
+    "performers": ["こまち (vocal)", "大村優介 (piano)", "DADi (bass)"],
+    "price": 2000,
+    "priceNote": "MC ¥2,000 + 2 drink order（予約はこまちさんへ Instagram DM）",
+    "url": "https://www.instagram.com/p/Dhfl38azpEe/"
   }
 ]
